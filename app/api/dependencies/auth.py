@@ -3,7 +3,8 @@ from fastapi.security import OAuth2PasswordBearer
 import jwt
 from app.infrastructure.config import settings
 
-oauth2_scheme = OAuth2PasswordBearer(tokenUrl="token")
+# Updated tokenUrl to match the prefixed route
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="api/v1/token")
 
 def get_current_user(token: str = Depends(oauth2_scheme)):
     try:

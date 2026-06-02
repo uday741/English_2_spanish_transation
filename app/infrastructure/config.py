@@ -5,6 +5,8 @@ class Settings(BaseSettings):
     REDIS_URL: str
     QDRANT_URL: str
     OPENAI_API_KEY: str
+    MINIO_ACCESS_KEY: str
+    MINIO_SECRET_KEY: str
 
     class Config:
         env_file = ".env"

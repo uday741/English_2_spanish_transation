@@ -12,6 +12,8 @@ dramatiq
 beautifulsoup4
 pymupdf
 openai
+pyjwt
+minio
 # UI
 streamlit
 
