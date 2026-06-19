@@ -761,6 +761,8 @@ Phase 5
 * HTML structure preserved
 * Translation memory hit rate > 60%
 * Translation accuracy acceptable for business users
-* Average cost reduction > 50%
+* Average cost reduction > 50%t
+
+
 * Support 100 active users
 * Production deployment completed

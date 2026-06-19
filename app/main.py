@@ -1,5 +1,6 @@
 from fastapi import FastAPI
 from app.api.routers import health, documents, auth
+from app.infrastructure.dramatiq_broker import redis_broker
 
 app = FastAPI(title="AI HTML Translation Platform")
 

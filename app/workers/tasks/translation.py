@@ -1,5 +1,4 @@
 import dramatiq
-from dramatiq.middleware import Retries
 import logging
 from app.infrastructure.database.session import SessionLocal
 from app.infrastructure.storage.minio_storage import MinIOStorage
@@ -10,9 +9,6 @@ from app.infrastructure.repositories.translation_memory_repo import TranslationM
 from app.application.services.translation_service import TranslationService
 
 logger = logging.getLogger(__name__)
-
-# Middleware for retries (exponential backoff is default)
-dramatiq.get_broker().add_middleware(Retries())
 
 @dramatiq.actor(max_retries=3)
 def translate_document_task(document_id: int):
@@ -35,6 +31,9 @@ def translate_document_task(document_id: int):
         # Execute service
         service.translate_document(document_id)
         logger.info(f"Completed translation for document {document_id}")
+    except Exception as e:
+        logger.error(f"Task failed for document {document_id}: {e}")
+        raise e
     finally:
         db.close()
 

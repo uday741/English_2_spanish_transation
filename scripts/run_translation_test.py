@@ -1,16 +1,31 @@
 import requests
-import time
+import sys
+import os
+
+sys.path.append(os.getcwd())
 
 API_BASE = "http://localhost:8000/api/v1"
 INPUT_FILE = "input/demo.html"
 OUTPUT_FILE = "output/demo_es.html"
 
+def get_token():
+    response = requests.post(
+        f"{API_BASE}/token",
+        data={"username": "user", "password": "password"}
+    )
+    if response.status_code == 200:
+        return response.json()["access_token"]
+    raise Exception("Authentication failed")
+
 def run_test():
-    # 1. Upload
+    # 1. Authenticate
+    token = get_token()
+    print("Authentication successful.")
+
+    # 2. Upload
     with open(INPUT_FILE, "rb") as f:
-        # Note: Added dummy authorization header for the protected endpoint
         files = {"file": f}
-        headers = {"Authorization": "Bearer dummy_token"} 
+        headers = {"Authorization": f"Bearer {token}"}
         response = requests.post(f"{API_BASE}/documents/upload", files=files, headers=headers)
         
     print(f"Upload Response: {response.status_code} - {response.json()}")
@@ -19,17 +34,14 @@ def run_test():
         print("Upload failed.")
         return
 
-    # In a real scenario, we'd poll for job completion here.
-    # For now, we simulate by directly using the ParserService as a stand-in 
-    # to generate the output for demonstration.
-    
+    # 3. Simulate translation workflow (as per previous implementation)
     from app.infrastructure.parsers.html_parser import HTMLParserService
     parser = HTMLParserService()
     with open(INPUT_FILE, "r") as f:
         html = f.read()
     
-    # Simulate translation
     segments = parser.extract_segments(html)
+    # Simulate translation logic
     translations = {seg['id']: f"[Translated] {seg['text']}" for seg in segments}
     translated = parser.replace_segments(html, translations)
     
